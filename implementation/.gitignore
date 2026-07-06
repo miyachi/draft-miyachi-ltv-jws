@@ -1,0 +1,19 @@
+﻿# Temporary Java build directories
+**/.build/
+
+# Class files generated beside source files
+/src/**/*.class
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+*.bak

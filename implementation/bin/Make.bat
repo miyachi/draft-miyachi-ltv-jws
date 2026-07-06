@@ -1,0 +1,13 @@
+@echo off
+setlocal
+
+REM Lib Javaê›íË
+set LIBDIR=../lib
+set LIB_OPT=-classpath .;%LIBDIR%/ossal-ltvjws-1.0.jar
+
+REM ÉRÉìÉpÉCÉã
+javac -encoding UTF-8 %LIB_OPT% LtvJwsTool.java
+
+@echo off
+endlocal
+exit /b 0

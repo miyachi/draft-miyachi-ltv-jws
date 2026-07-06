@@ -40,6 +40,7 @@ draft-miyachi-ltv-jws.xml    RFCXML source
 draft-miyachi-ltv-jws.txt    Internet-Draft text
 draft-miyachi-ltv-jws.html   HTML rendering
 examples/                    Example JSON files
+implementation/              Experimental Java reference implementation
 ```
 
 ## Building
@@ -57,6 +58,8 @@ xml2rfc
    ├── TXT
    └── HTML
 ```
+
+Build and usage instructions for the experimental Java implementation are available in [`implementation/README.md`](implementation/README.md).
 
 ## Feedback
 

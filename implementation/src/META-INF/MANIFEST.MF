@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Specification-Title: OsSal LTV-JWS V1.00.00 Java
+Specification-Version: 1.0.0
+Specification-Vendor: OsSal.org.
+Implementation-Title: ossal-ltvjws
+Implementation-Version: 1.0.0
+Implementation-Vendor: OsSal.org.
