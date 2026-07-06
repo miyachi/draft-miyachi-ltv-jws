@@ -210,8 +210,7 @@ https://github.com/miyachi/draft-miyachi-ltv-jws/issues
 ## License
 
 The source files are licensed under the Mozilla Public License, version 2.0
-(MPL-2.0). Include a copy of the MPL 2.0 as `LICENSE` when publishing this
-repository.
+(MPL-2.0). See `LICENSE`.
 
 ## Status
 
