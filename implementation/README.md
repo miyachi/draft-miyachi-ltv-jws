@@ -66,6 +66,27 @@ lib/ossal-ltvjws-1.0.jar
 
 Run the following commands from this directory (`implementation/`).
 
+## Example output
+
+A successful SIG-T verification reports the JWS signature, referenced files,
+timestamp, signing certificate, and TSA certificate as valid.
+
+```text
+LtvJwsTool (LtvJws:V1.0.R1)
+
+Log[Sign.JWS verify] OK: JWS signature verification OK
+  * the signed file has not been tampered with
+Log[Sign.refs verify] OK: refs verification OK
+  * all referenced files have not been tampered with
+Log[Sign.Timestamp verify] OK: Timestamp verification OK
+  * trusted time = 2026-05-18T02:12:01Z
+Log[Sign.Sign Cert PKI verify] OK: Signing Certificate OK
+  * the signer is trusted
+Log[Sign.TSA Cert PKI verify] OK: TSA Certificate OK
+  * the time-stamping authority is trusted
+==> Verification result: VALID
+```
+
 ### Windows
 
 ```bat
