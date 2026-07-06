@@ -10,6 +10,12 @@ sole basis for security-sensitive decisions.
 The Internet-Draft source and a specification overview are available in the
 repository root.
 
+## Specification
+
+The LTV-JWS specification is available as an Internet-Draft:
+
+[draft-miyachi-ltv-jws](https://datatracker.ietf.org/doc/draft-miyachi-ltv-jws/)
+
 ## What the implementation demonstrates
 
 The verifier currently demonstrates:
