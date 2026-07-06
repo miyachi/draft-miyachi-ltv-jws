@@ -46,8 +46,9 @@ lib/                            Generated library JAR and Jackson dependencies
 
 ## Prerequisites
 
-- A JDK and JRE with compatible class-file versions.
-- The following Jackson JARs in `lib/`:
+- A Java runtime compatible with the included class files.
+- A JDK is required only to rebuild the implementation from source.
+- The following Jackson JARs are included in `lib/`:
 
 ```text
 jackson-core-2.21.0.jar
@@ -59,31 +60,6 @@ The library build creates:
 
 ```text
 lib/ossal-ltvjws-1.0.jar
-```
-
-## Build
-
-Run the following commands from this directory (`implementation/`). Build the
-library first, then the command-line tool.
-
-### Windows
-
-```bat
-cd src
-call Make.bat
-
-cd ..\bin
-call Make.bat
-```
-
-### Linux / Unix
-
-```sh
-cd src
-make
-
-cd ../bin
-make
 ```
 
 ## Run the example tests
@@ -149,6 +125,31 @@ bin/LtvJwsTool.sh verify ../examples/sig-t.json -offline -info
 certificates provided with this repository are demonstration trust anchors for
 the included examples. Replace them with an appropriate trust configuration for
 any other use.
+
+## Rebuild from Source
+
+Run the following commands from this directory (`implementation/`). Build the
+library first, then the command-line tool.
+
+### Windows
+
+```bat
+cd src
+call Make.bat
+
+cd ..\bin
+call Make.bat
+```
+
+### Linux / Unix
+
+```sh
+cd src
+make
+
+cd ../bin
+make
+```
 
 ## Verification scope and limitations
 
