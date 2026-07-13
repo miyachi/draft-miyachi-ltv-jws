@@ -95,6 +95,7 @@ Run all example tests:
 
 ```shell
 cd bin
+chmod +x LtvJwsTool.sh
 make test TEST_OPTS=-offline
 cd ..
 ```
@@ -144,13 +145,13 @@ Before modifying files, make a working copy of the examples.
 ### Windows
 
 ```bat
-xcopy /E /I ..\examples ..\hackathon-work
+xcopy /E /I ..\examples .\hackathon-work
 ```
 
 ### Linux or Unix
 
 ```shell
-cp -R ../examples ../hackathon-work
+cp -R ../examples ./hackathon-work
 ```
 
 The following experiments should be performed on the copied files.
@@ -176,17 +177,17 @@ Verify the following JWS examples:
 ### Windows
 
 ```bat
-bin\LtvJwsTool.bat verify ..\hackathon-work\sig-b.json -offline -json
-bin\LtvJwsTool.bat verify ..\hackathon-work\sig-t.json -offline -json
-bin\LtvJwsTool.bat verify ..\hackathon-work\sig-chained.json -offline -json
+bin\LtvJwsTool.bat verify .\hackathon-work\sig-b.json -offline
+bin\LtvJwsTool.bat verify .\hackathon-work\sig-t.json -offline
+bin\LtvJwsTool.bat verify .\hackathon-work\sig-chained.json -offline
 ```
 
 ### Linux or Unix
 
 ```shell
-bin/LtvJwsTool.sh verify ../hackathon-work/sig-b.json -offline -json
-bin/LtvJwsTool.sh verify ../hackathon-work/sig-t.json -offline -json
-bin/LtvJwsTool.sh verify ../hackathon-work/sig-chained.json -offline -json
+bin/LtvJwsTool.sh verify ./hackathon-work/sig-b.json -offline
+bin/LtvJwsTool.sh verify ./hackathon-work/sig-t.json -offline
+bin/LtvJwsTool.sh verify ./hackathon-work/sig-chained.json -offline
 ```
 
 Expected result for each example:
@@ -210,13 +211,13 @@ Verify the copied `sig-b.json` again.
 ### Windows
 
 ```bat
-bin\LtvJwsTool.bat verify ..\hackathon-work\sig-b.json -offline -json
+bin\LtvJwsTool.bat verify .\hackathon-work\sig-b.json -offline
 ```
 
 ### Linux or Unix
 
 ```shell
-bin/LtvJwsTool.sh verify ../hackathon-work/sig-b.json -offline -json
+bin/LtvJwsTool.sh verify ./hackathon-work/sig-b.json -offline
 ```
 
 Expected result:
@@ -236,13 +237,13 @@ Verify the copied `sig-b.json` again.
 ### Windows
 
 ```bat
-bin\LtvJwsTool.bat verify ..\hackathon-work\sig-b.json -offline -json
+bin\LtvJwsTool.bat verify .\hackathon-work\sig-b.json -offline
 ```
 
 ### Linux or Unix
 
 ```shell
-bin/LtvJwsTool.sh verify ../hackathon-work/sig-b.json -offline -json
+bin/LtvJwsTool.sh verify ./hackathon-work/sig-b.json -offline
 ```
 
 Expected result:
@@ -268,13 +269,13 @@ Verify the modified `sig-b.json`.
 ### Windows
 
 ```bat
-bin\LtvJwsTool.bat verify ..\hackathon-work\sig-b.json -offline -json
+bin\LtvJwsTool.bat verify .\hackathon-work\sig-b.json -offline
 ```
 
 ### Linux or Unix
 
 ```shell
-bin/LtvJwsTool.sh verify ../hackathon-work/sig-b.json -offline -json
+bin/LtvJwsTool.sh verify ./hackathon-work/sig-b.json -offline
 ```
 
 Expected result:
@@ -296,13 +297,13 @@ Verify the modified `sig-b.json`.
 ### Windows
 
 ```bat
-bin\LtvJwsTool.bat verify ..\hackathon-work\sig-b.json -offline -json
+bin\LtvJwsTool.bat verify .\hackathon-work\sig-b.json -offline
 ```
 
 ### Linux or Unix
 
 ```shell
-bin/LtvJwsTool.sh verify ../hackathon-work/sig-b.json -offline -json
+bin/LtvJwsTool.sh verify ./hackathon-work/sig-b.json -offline
 ```
 
 Expected result:
@@ -331,13 +332,13 @@ Verify the modified `sig-t.json`.
 ### Windows
 
 ```bat
-bin\LtvJwsTool.bat verify ..\hackathon-work\sig-t.json -offline -json
+bin\LtvJwsTool.bat verify .\hackathon-work\sig-t.json -offline
 ```
 
 ### Linux or Unix
 
 ```shell
-bin/LtvJwsTool.sh verify ../hackathon-work/sig-t.json -offline -json
+bin/LtvJwsTool.sh verify ./hackathon-work/sig-t.json -offline
 ```
 
 Expected result:
@@ -371,13 +372,13 @@ Verify `sig-chained.json` again.
 ### Windows
 
 ```bat
-bin\LtvJwsTool.bat verify ..\hackathon-work\sig-chained.json -offline -json
+bin\LtvJwsTool.bat verify .\hackathon-work\sig-chained.json -offline
 ```
 
 ### Linux or Unix
 
 ```shell
-bin/LtvJwsTool.sh verify ../hackathon-work/sig-chained.json -offline -json
+bin/LtvJwsTool.sh verify ./hackathon-work/sig-chained.json -offline
 ```
 
 Expected result:
@@ -400,13 +401,13 @@ Verify `sig-chained.json` again.
 ### Windows
 
 ```bat
-bin\LtvJwsTool.bat verify ..\hackathon-work\sig-chained.json -offline -json
+bin\LtvJwsTool.bat verify .\hackathon-work\sig-chained.json -offline
 ```
 
 ### Linux or Unix
 
 ```shell
-bin/LtvJwsTool.sh verify ../hackathon-work/sig-chained.json -offline -json
+bin/LtvJwsTool.sh verify ./hackathon-work/sig-chained.json -offline
 ```
 
 Expected result:
