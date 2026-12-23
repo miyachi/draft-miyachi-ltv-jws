@@ -1,7 +1,7 @@
 ---
 title: "Long-Term Validation for JSON Web Signature (LTV-JWS)"
 abbrev: "LTV-JWS"
-docname: "draft-miyachi-ltv-jws-00"
+docname: "draft-miyachi-ltv-jws-01"
 category: info
 ipr: trust200902
 submissiontype: IETF
@@ -46,7 +46,7 @@ document are to be interpreted as described in BCP 14
 all capitals, as shown here.
 
 - **LTV (Long-Term Validation)**: a validation model that preserves the ability to verify the validity of a signature over extended periods of time by using timestamps, validation information, and renewable archive protection.
-- **SIG-B (Signature Base level)**: The base signature level of LTV-JWS consisting of a JWS containing a protected signing certificate hash.
+- **SIG-B (Signature Base level)**: The base signature level of LTV-JWS consisting of a JWS containing one or more protected signing certificate hash values.
 - **SIG-T (Signature Timestamp level)**: A signature level extending SIG-B by adding a signature timestamp used to provide trusted proof that the signature existed at a specific point in time.
 - **SIG-LTV (Signature Long-Term Validation level)**: A signature level extending SIG-T by adding all validation information required for long-term validation of the signature.
 - **SIG-LTA (Signature Long-Term Archive timestamp level)**: A signature level extending SIG-LTV by adding an archive timestamp used to preserve the entire validation state of the signature.
@@ -110,7 +110,7 @@ all capitals, as shown here.
   |  +-------------+  +-------------+  +-------------+      |
   |  | "data1.bin" |  | "file.json" |  | "data2.txt" |  ... | <= uri
   |  +-------------+  +-------------+  +-------------+      |
-  |  |   "S256"    |  |   "S256"    |  |   "S256"    |  ... | <= hash alg
+  |  |  "sha-256"  |  |  "sha-256"  |  |  "sha-256"  |  ... | <= hash alg
   |  +-------------+  +-------------+  +-------------+      |
   |  |   "hash1"   |  |   "hash2"   |  |   "hash3"   |  ... | <= hash value
   |  +------+------+  +------+------+  +------+------+      |
@@ -122,6 +122,8 @@ all capitals, as shown here.
      +-------------+  +-------------+  +-------------+
 ~~~
 {: title="External Reference Model"}
+
+Each hash algorithm and hash value pair shown in the diagram represents one element of the corresponding "hashes" array, which may contain multiple elements.
 
 ### Chained Signing Diagram
 
@@ -274,30 +276,21 @@ The "signingTime" parameter represents the local signing time asserted by the si
 
 The "signingTime" parameter is informational and does not by itself provide cryptographically protected proof of signing time. Trusted proof of signing time is generally established using timestamp structures described in this specification. However, under a policy that permits the use of trusted system time, the "signingTime" value MAY be used as trusted signing time.
 
-### "signingCertHash" Object
+### "signingCert" Object
 
-The protected header "ltv" object MUST contain the "signingCertHash" object.
+The protected header "ltv" object MUST contain the "signingCert" object.
 
-The "signingCertHash" object identifies the signing certificate associated with the JWS signature. This object binds the signature to a specific signing certificate by storing a hash value of the signing certificate.
+The "signingCert" object identifies the signing certificate associated with the JWS signature. This object binds the signature to a specific signing certificate by storing one or more hash values of the signing certificate.
 
-The "signingCertHash" object MUST contain both "hashAlg" and "hashValue" parameters. The "signingCertHash" object contains the following parameters:
+The "signingCert" object MUST contain the "hashes" array defined in the "Common Hash Array" section.
 
-- "hashAlg": the hash algorithm identifier
-- "hashValue": the hash value of the signing certificate
+The "signingCert" object is conceptually similar to the "x5t" and "x5t#S256" header parameters defined in {{!RFC7515}}, but provides algorithm agility and mandatory certificate binding semantics for long-term validation.
 
-The "signingCertHash" object is conceptually similar to the "x5t" and "x5t#S256" header parameters defined in {{!RFC7515}}, but provides algorithm agility and mandatory certificate binding semantics for long-term validation.
+Unlike standalone certificate thumbprint parameters, the "signingCert" object is part of the protected "ltv" object together with other signing-time related information such as "signingTime".
 
-Unlike standalone certificate thumbprint parameters, the "signingCertHash" object is part of the protected "ltv" object together with other signing-time related information such as "signingTime".
+#### "hashes" Array
 
-#### "hashAlg" Parameter
-
-The values "S256", "S384", and "S512" are shorthand identifiers for SHA-256, SHA-384, and SHA-512 respectively.
-
-Additional hash algorithm identifiers MAY be defined by future specifications or IANA registrations.
-
-#### "hashValue" Parameter
-
-The "hashValue" parameter contains the BASE64URL-encoded hash value of the DER-encoded X.509 signing certificate {{!RFC5280}} calculated using the hash algorithm specified by the "hashAlg" parameter.
+Each "value" parameter in the "hashes" array contains the BASE64URL-encoded hash value of the DER-encoded X.509 signing certificate {{!RFC5280}} calculated using the hash algorithm specified by the corresponding "alg" parameter.
 
 ## ltv Unprotected Header Object
 
@@ -424,11 +417,11 @@ The decoded JSON object contained in the "rehashes" parameter contains an "ltv" 
 
 The "ltv.refs" array within the decoded JSON object contained in the "rehashes" parameter MUST preserve the same external references and the same ordering as the payload "ltv.refs" array.
 
-Each element in the "ltv.refs" array MUST modify only the hash-renewal-related "hashAlg" and "hashValue" parameters.
+Each element in the "ltv.refs" array MUST modify only the hash-renewal-related "hashes" array.
 
 All other parameters MUST match the corresponding element in the payload "ltv.refs" array.
 
-The "ltv.refs" array within the decoded JSON object contained in the "rehashes" parameter MUST NOT add, remove, reorder, or modify elements other than the "hashAlg" and "hashValue" parameters.
+The "ltv.refs" array within the decoded JSON object contained in the "rehashes" parameter MUST NOT add, remove, or reorder external reference objects, or modify their contents other than the "hashes" arrays.
 
 #### "archive" (recursive Object)
 
@@ -450,33 +443,25 @@ Each element in the "refs" array represents one external reference object.
 
 The order of elements in the "refs" array MUST be preserved during signature generation and validation.
 
+The "refs" array MUST NOT contain multiple external reference objects with identical "uri" string values, regardless of their "type" parameters.
+
 #### "uri" Parameter
 
 The "uri" parameter is REQUIRED.
 
 The "uri" parameter contains the URI identifying the externally referenced data.
 
-The referenced external data MUST be hashed using the algorithm specified by the corresponding "hashAlg" parameter, and the resulting hash value MUST match the corresponding "hashValue" parameter.
+The referenced external data MUST be hashed using each algorithm specified in the corresponding "hashes" array, and all resulting hash values MUST match the corresponding "value" parameters.
 
 The URI format is application-specific.
 
-#### "hashAlg" Parameter
+#### "hashes" Array
 
-The "hashAlg" parameter is REQUIRED.
+The "hashes" array is REQUIRED.
 
-The "hashAlg" parameter contains the hash algorithm identifier used to calculate the hash value of the externally referenced data.
+The "hashes" array contains one or more hash values calculated for the externally referenced data and uses the structure defined in the "Common Hash Array" section.
 
-The "hashAlg" parameter uses the same identifier system as the "hashAlg" parameter in the "signingCertHash" object defined in the "ltv Protected Header Object".
-
-#### "hashValue" Parameter
-
-The "hashValue" parameter is REQUIRED.
-
-The "hashValue" parameter contains the BASE64URL-encoded hash value calculated for the externally referenced data.
-
-The "hashValue" parameter uses the same format as the "hashValue" parameter in the "signingCertHash" object defined in the "ltv Protected Header Object".
-
-The hash input used to calculate the "hashValue" parameter depends on the value of the corresponding "type" parameter.
+The hash input used to calculate each "value" parameter in the "hashes" array depends on the value of the corresponding "type" parameter.
 
 #### "type" Parameter
 
@@ -499,6 +484,25 @@ This specification defines the following "type" identifiers.
   This enables chained signing in which one JWS includes another JWS as a signing target.
 
   Chained signing can be used for constructing ordered signature chains of multiple JWS objects, additional signatures, or multi-stage signing processes.
+
+## Common Hash Array
+
+The "hashes" array is used to represent hash information in the "signingCert" object and in external reference objects in both "refs" and "rehashes".
+
+The "hashes" array MUST contain one or more JSON objects, including when only one hash algorithm is used. Each object MUST contain both "alg" and "value" parameters.
+
+- "alg": a string containing a hash algorithm identifier from the Hash Name String column of the IANA Named Information Hash Algorithm Registry established by {{!RFC6920}} (https://www.iana.org/assignments/named-information/). Examples include "sha-256", "sha-384", and "sha-512".
+- "value": a string containing the BASE64URL-encoded hash value calculated using the algorithm specified by the corresponding "alg" parameter.
+
+All hash values in a "hashes" array MUST be calculated over the same hash input, as defined for the object containing the array.
+
+The same hash algorithm identifier SHOULD NOT appear more than once in a "hashes" array.
+
+During validation, implementations MUST verify that all hash values in the applicable "hashes" array match the corresponding calculated hash values. If any calculated hash value does not match the corresponding "value" parameter, the validation result MUST be treated as Invalid.
+
+The assessment of the security of hash algorithms and the handling of unsupported hash algorithms are outside the scope of this specification.
+
+This specification does not define a mandatory-to-implement set of hash algorithms.
 
 # Creation Processing
 
@@ -563,7 +567,7 @@ The strings above represent the exact concatenated BASE64URL-encoded values used
 
 SIG-B is the initial signature level of LTV-JWS and represents the signature-only extension level of JWS.
 
-SIG-B binds signed target data and the signing certificate using a JWS signature and a signing certificate hash.
+SIG-B binds signed target data and the signing certificate using a JWS signature and one or more signing certificate hash values.
 
 SIG-B can be used both as a normal JWS signature and as an indirect signing model using external references ("refs").
 
@@ -571,9 +575,9 @@ External references are OPTIONAL. If no external references exist, SIG-B is proc
 
 ### Payload External References (ltv.refs) Creation
 
-When external references are used, hash values for each "refs" element MUST be generated.
+When external references are used, hash values for each "refs" element MUST be generated for all hash algorithms specified in its "hashes" array.
 
-The generated hash value is stored in the corresponding "hashValue" parameter.
+Each generated hash value is stored in the corresponding "value" parameter in the "hashes" array.
 
 The hash input construction method depends on the value of the corresponding "type" parameter.
 
@@ -581,7 +585,7 @@ The hash input construction method depends on the value of the corresponding "ty
 
 If "type=raw", the entire binary data of the externally referenced data is used directly as the hash input.
 
-The hash value MUST be calculated using the algorithm specified by the corresponding "hashAlg" parameter.
+Each hash value MUST be calculated using the algorithm specified by the corresponding "alg" parameter in the "hashes" array.
 
 #### type=jws (Chained Signing)
 
@@ -598,15 +602,15 @@ BASE64URL(signature)
 
 This hash input construction method uses the same concept as the JWS Signing Input construction model defined in {{!RFC7515}}.
 
-The hash value MUST be calculated using the algorithm specified by the corresponding "hashAlg" parameter.
+Each hash value MUST be calculated using the algorithm specified by the corresponding "alg" parameter in the "hashes" array.
 
 ### Protected Header ltv Object Creation
 
 The protected header "ltv" object contains integrity-protected signing-related information associated with the JWS signature.
 
-The protected header "ltv" object MUST contain the "signingCertHash" object.
+The protected header "ltv" object MUST contain the "signingCert" object.
 
-The "signingCertHash" object binds the JWS signature to the corresponding signing certificate by storing a hash value of the signing certificate.
+The "signingCert" object binds the JWS signature to the corresponding signing certificate by storing one or more hash values of the signing certificate in the "hashes" array.
 
 Implementations MAY optionally add the "signingTime" parameter as the signing time asserted by the signer.
 
@@ -626,7 +630,7 @@ BASE64URL(payload)
 
 During signature generation, implementations MUST use the JWS JSON Serialization signature generation process defined in {{!RFC7515}}.
 
-The protected header "ltv" object MUST contain at least the "signingCertHash" object.
+The protected header "ltv" object MUST contain at least the "signingCert" object.
 
 If the payload contains the "ltv.refs" array, all external reference hash values MUST be generated before signature generation.
 
@@ -778,7 +782,7 @@ The generated timestamp is stored as the corresponding archive timestamp.
 
 "rehashes" is OPTIONAL and stores renewed hash values for external references ("refs").
 
-If the hash algorithm used for externally referenced data becomes obsolete or cryptographically weak, newly calculated hash values using a new hash algorithm are added as "rehashes".
+If a hash algorithm used for externally referenced data becomes obsolete or cryptographically weak, newly calculated hash values using one or more new hash algorithms are stored in the "hashes" arrays within "rehashes".
 
 If "rehashes" is used, it MUST be added within the same "archive" object before generating the corresponding archive timestamp.
 
@@ -837,7 +841,7 @@ If signature verification fails, the validation result MUST be treated as Invali
 
 ### Signing Certificate Validation
 
-During signing certificate validation, implementations MUST verify that the signing certificate hash value contained in "ltv.signingCertHash" matches the signing certificate.
+During signing certificate validation, implementations MUST verify that all hash values contained in "ltv.signingCert.hashes" match the corresponding calculated hash values of the signing certificate.
 
 Implementations MUST perform PKIX validation of the signing certificate according to the applicable validation policy.
 
@@ -849,13 +853,13 @@ If required validation information is unavailable, the validation result MAY be 
 
 If the payload contains "ltv.refs", implementations MUST perform hash validation for all external references.
 
-For each external reference, implementations MUST calculate the hash value using the corresponding "hashAlg" and verify that it matches the corresponding "hashValue".
+For each external reference, implementations MUST calculate the hash values using all algorithms specified by the "alg" parameters in the corresponding "hashes" array and verify that they match the corresponding "value" parameters.
 
 If "type=raw", the entire binary data of the externally referenced data is used as the hash input.
 
 If "type=jws", implementations MUST reconstruct the external reference hash input according to the chained signing hash input construction rules defined in the "Payload External References (ltv.refs) Creation" section.
 
-Implementations MUST verify that the calculated hash value matches the corresponding "hashValue" parameter.
+Implementations MUST verify that all calculated hash values match the corresponding "value" parameters in the "hashes" array.
 
 If external reference hash validation fails, the validation result MUST be treated as Invalid.
 
@@ -929,13 +933,13 @@ If required validation information is unavailable, the validation result MAY be 
 
 ### External Reference Hash Renewal Verification (rehashes)
 
-If "rehashes" exists, implementations MUST revalidate all external reference hash values using the renewed "hashAlg" and "hashValue" parameters.
+If "rehashes" exists, implementations MUST revalidate all external reference hash values using the renewed "hashes" arrays.
 
 Verification of "rehashes" does not replace validation of the original external references defined in SIG-B.
 
 Implementations MUST verify that the "ltv.refs" array within "rehashes" preserves the same number of elements and the same ordering as the payload "ltv.refs" array.
 
-Implementations MUST verify that no parameters other than "hashAlg" and "hashValue" have been modified.
+Implementations MUST verify that no parameters other than the "hashes" arrays have been modified.
 
 If renewed external reference hash validation fails, the validation result MUST be treated as Invalid.
 
@@ -998,7 +1002,7 @@ Implementations MUST validate all external reference hash values associated with
 
 Successful JWS signature validation alone does not guarantee the integrity or authenticity of externally referenced data.
 
-If the recalculated hash value of externally referenced data does not match the corresponding "hashValue" parameter, the validation result MUST be treated as Invalid.
+If any recalculated hash value of externally referenced data does not match the corresponding "value" parameter in the "hashes" array, the validation result MUST be treated as Invalid.
 
 LTV-JWS external references are limited to a single-level reference structure using the "refs" array within the payload, and recursive or multi-level external reference structures are not defined.
 
@@ -1105,7 +1109,7 @@ Implementations and operational environments MUST migrate to cryptographic algor
 
 By continuously adding archive timestamps, past signatures, timestamps, validation information, and archive information can continue to be protected using newer cryptographic algorithms.
 
-For external references, before the currently used hash algorithm becomes weak or compromised, overlapping assurance using both old and new hash algorithms can be maintained by adding "rehashes".
+For external references, multiple hash algorithms can be used from the time of signature creation by including multiple elements in the "hashes" array. Before a currently used hash algorithm becomes weak or compromised, overlapping assurance using both old and new hash algorithms can be maintained by adding "rehashes".
 
 In the long-term signature approach, even cryptographic algorithms that are currently considered weak or deprecated may still be considered valid if the corresponding signatures, timestamps, or hash values were generated at a time when those algorithms were considered sufficiently secure.
 
@@ -1230,11 +1234,9 @@ Additional timestamp type identifiers may be defined by future specifications.
 
 ## Hash Algorithm Identifiers
 
-This specification defines "S256", "S384", and "S512" as hash algorithm identifiers.
+This specification uses hash algorithm identifiers from the IANA Named Information Hash Algorithm Registry established by {{!RFC6920}}, as described in the "Common Hash Array" section.
 
-These are shorthand identifiers representing SHA-256, SHA-384, and SHA-512 respectively.
-
-Additional hash algorithm identifiers may be defined by future specifications.
+This specification does not request any new assignments to this registry.
 
 ## No New Cryptographic Algorithms
 
