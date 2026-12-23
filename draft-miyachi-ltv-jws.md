@@ -373,7 +373,11 @@ This specification defines the following timestamp type identifier:
 
 - "rfc3161": {{!RFC3161}} TimeStampToken
 
-Additional timestamp type identifiers MAY be defined by future specifications.
+Additional timestamp type identifiers MAY be defined in accordance with the "Extensibility" section.
+
+The timestamp generation and validation procedures defined in this specification, including the processing of associated validation information, assume "type=rfc3161".
+
+For other timestamp types, the type-specific data structure and rules for generation, validation, and management of validation information MUST be defined separately. These rules are outside the scope of this specification.
 
 #### "tst" Parameter
 
@@ -485,6 +489,12 @@ This specification defines the following "type" identifiers.
 
   Chained signing can be used for constructing ordered signature chains of multiple JWS objects, additional signatures, or multi-stage signing processes.
 
+Additional external reference type identifiers MAY be defined in accordance with the "Extensibility" section.
+
+The type-specific external reference creation and verification procedures defined in this specification assume "type=raw" or "type=jws".
+
+For other external reference types, the type-specific rules for hash input construction, creation, and verification MUST be defined separately. These rules are outside the scope of this specification.
+
 ## Common Hash Array
 
 The "hashes" array is used to represent hash information in the "signingCert" object and in external reference objects in both "refs" and "rehashes".
@@ -503,6 +513,22 @@ During validation, implementations MUST verify that all hash values in the appli
 The assessment of the security of hash algorithms and the handling of unsupported hash algorithms are outside the scope of this specification.
 
 This specification does not define a mandatory-to-implement set of hash algorithms.
+
+## Extensibility
+
+Additional parameters MAY be defined within the "ltv" objects and their contained structures. Additional external reference types and timestamp types MAY also be defined.
+
+Names of extension parameters and identifiers for extension types MUST be absolute URIs as defined in {{!RFC3986}}, using a namespace controlled by the definer of the extension. These URIs are used as identifiers and do not need to be dereferenced. This requirement does not apply to identifiers defined in registries referenced by this specification.
+
+Extensions MUST NOT alter the semantics or normative requirements of existing parameters and types defined in this specification.
+
+Implementations MAY ignore the semantics of unrecognized extension parameters. However, implementations MUST NOT omit such parameters from the signature or hash inputs when they are covered by those inputs.
+
+Implementations MUST NOT treat an external reference or timestamp of an unsupported type as successfully validated, or process it using the default type. The determination of the overall validation result in such cases is outside the scope of this specification.
+
+Extension information that is not protected by the signature or timestamps as defined in this specification MUST be protected by the corresponding extension or implementation.
+
+The management and validation of extension information and the definition of its additional protection mechanisms are outside the scope of this specification.
 
 # Creation Processing
 
