@@ -373,7 +373,7 @@ This specification defines the following timestamp type identifier:
 
 - "rfc3161": {{!RFC3161}} TimeStampToken
 
-Additional timestamp type identifiers MAY be defined by future specifications or IANA registrations.
+Additional timestamp type identifiers MAY be defined by future specifications.
 
 #### "tst" Parameter
 
@@ -1173,6 +1173,8 @@ Implementations and operational environments should appropriately preserve valid
 
 This document requests the registration of the "ltv" JOSE Header Parameter in the JSON Web Signature and Encryption Header Parameters Registry defined by {{!RFC7515}}.
 
+This document does not request the creation of any new IANA registries.
+
 This specification uses the "ltv" object within the JWS Protected Header, JWS Unprotected Header, and the payload.
 
 The "ltv" object used in the Protected Header and Unprotected Header is treated as a JOSE Header Parameter and is subject to IANA registration.
@@ -1182,6 +1184,10 @@ The "ltv" object used within the payload is a payload structure used to contain 
 This specification defines additional Long-Term Validation related parameters and extension attributes managed within the "ltv" object.
 
 Additional LTV-related parameters may be defined by this specification or future extension specifications.
+
+This specification uses hash algorithm identifiers from the IANA Named Information Hash Algorithm Registry established by {{!RFC6920}}, as described in the "Common Hash Array" section.
+
+This specification does not request any new assignments to this registry.
 
 ## Registration of the "ltv" JOSE Header Parameter
 
@@ -1197,52 +1203,13 @@ The registration is as follows:
 
 - Header Parameter Name: "ltv"
 - Header Parameter Description: Long-Term Validation information container for JWS
-- Header Parameter Usage Location(s):
-  JWS Protected Header,
-  JWS Unprotected Header
+- Header Parameter Usage Location(s): JWS
 - Change Controller: IETF
 - Specification Document(s): This specification
 
-The "ltv" Header Parameter MAY be included in the "crit" Header Parameter defined in {{!RFC7515}}.
+For LTV-JWS, the "crit" Header Parameter defined in {{!RFC7515}} MUST include the name "ltv", as specified in the "Protected Header" section.
 
 Implementations that do not understand the "ltv" Header Parameter and encounter "ltv" in "crit" MUST reject the JWS.
-
-## LTV-JWS External Reference Type Identifiers
-
-This specification defines external reference "type" identifiers used by LTV-JWS.
-
-These identifiers are used to identify external reference hash input construction methods and external reference signing models.
-
-This specification defines the following initial values:
-
-- "raw": uses externally referenced binary data directly as the hash input
-- "jws": uses the same BASE64URL concatenation model as the JWS signing input model for externally referenced JWS objects
-
-Additional external reference type identifiers may be defined by future specifications.
-
-## LTV-JWS Timestamp Type Identifiers
-
-This specification defines timestamp "type" identifier used by LTV-JWS.
-
-These identifiers are used to identify the timestamp format contained in timestamp objects.
-
-This specification defines the following initial value:
-
-- "rfc3161": {{!RFC3161}} TimeStampToken
-
-Additional timestamp type identifiers may be defined by future specifications.
-
-## Hash Algorithm Identifiers
-
-This specification uses hash algorithm identifiers from the IANA Named Information Hash Algorithm Registry established by {{!RFC6920}}, as described in the "Common Hash Array" section.
-
-This specification does not request any new assignments to this registry.
-
-## No New Cryptographic Algorithms
-
-This specification does not define new signature algorithms, hash algorithms, timestamp algorithms, or cryptographic primitives.
-
-LTV-JWS reuses existing algorithms and processing models defined in {{!RFC7515}}, {{!RFC7518}}, {{!RFC3161}}, and existing PKIX/CMS related specifications.
 
 --- back
 
