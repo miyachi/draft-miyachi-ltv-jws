@@ -198,10 +198,10 @@ DER-encoded PKIX and CMS related binary objects, including certificates, CRLs, O
 
 LTV-JWS is based on the JWS JSON Serialization defined in {{!RFC7515}} and consists of protected headers, unprotected headers, payloads, and signatures.
 
-LTV-JWS stores long-term validation related information as "ltv" objects distributed across these structures.
+LTV-JWS stores long-term validation related information as "ltv" and "ltv_u" objects distributed across these structures.
 
 - The "ltv" object in the protected header contains integrity-protected information included in the JWS signature.
-- The "ltv" object in the unprotected header contains timestamps, validation information, and archive information incrementally added after signing.
+- The "ltv_u" object in the unprotected header contains timestamps, validation information, and archive information incrementally added after signing.
 - The "ltv.refs" array in the payload contains external references used for indirect signing of external data.
 
 This structure enables long-term validation information to be incrementally added without modifying the original signature value.
@@ -228,9 +228,11 @@ The "ltv" object in the protected header is included in the JWS signature input 
 
 ## Unprotected Header
 
-In LTV-JWS, validation information and timestamps added after signing are stored in the unprotected header.
+In LTV-JWS, validation information and timestamps added after signing are stored in the "ltv_u" object in the unprotected header.
 
-The "ltv" object in the unprotected header is not included in the JWS signature input and therefore MUST NOT be trusted independently.
+The "ltv" Header Parameter MUST NOT appear in the JWS Unprotected Header, and the "ltv_u" Header Parameter MUST NOT appear in the JWS Protected Header. The use of distinct Header Parameter names conforms to the requirements of {{!RFC7515}} for disjoint sets of Header Parameter names in the two headers.
+
+The "ltv_u" object in the unprotected header is not included in the JWS signature input and therefore MUST NOT be trusted independently.
 
 Such information is indirectly protected through timestamps or archive structures.
 
@@ -292,7 +294,7 @@ Unlike standalone certificate thumbprint parameters, the "signingCert" object is
 
 Each "value" parameter in the "hashes" array contains the BASE64URL-encoded hash value of the DER-encoded X.509 signing certificate {{!RFC5280}} calculated using the hash algorithm specified by the corresponding "alg" parameter.
 
-## ltv Unprotected Header Object
+## ltv_u Unprotected Header Object
 
 ### "validations" Object
 
@@ -341,7 +343,7 @@ The decoded JSON object contained in the "signing" parameter contains a "validat
 The "validations" object contained in the "signing" parameter uses the same structure as the "validations"
 object defined in "validations" Object.
 
-The "signing" parameter is added to the "ltv" object in the unprotected header.
+The "signing" parameter is added to the "ltv_u" object in the unprotected header.
 
 Because the "signing" parameter is stored in the unprotected header, it is not directly protected by the JWS signature.
 
@@ -407,7 +409,7 @@ Archive timestamps are used to protect the entire set of signatures, timestamps,
 
 If a "rehashes" object exists within the same "archive" object, the "rehashes" object is protected by the corresponding archive timestamp.
 
-The "timestamp" parameter uses the same structure as the "timestamp" parameter defined in the "ltv Unprotected Header Object".
+The "timestamp" parameter uses the same structure as the "timestamp" parameter defined in the "ltv_u Unprotected Header Object".
 
 The exact archive timestamp hash input construction is described in the "Archive Timestamp Input Construction" section.
 
@@ -516,7 +518,7 @@ This specification does not define a mandatory-to-implement set of hash algorith
 
 ## Extensibility
 
-Additional parameters MAY be defined within the "ltv" objects and their contained structures. Additional external reference types and timestamp types MAY also be defined.
+Additional parameters MAY be defined within the "ltv" and "ltv_u" objects and their contained structures. Additional external reference types and timestamp types MAY also be defined.
 
 Names of extension parameters and identifiers for extension types MUST be absolute URIs as defined in {{!RFC3986}}, using a namespace controlled by the definer of the extension. These URIs are used as identifiers and do not need to be dereferenced. This requirement does not apply to identifiers defined in registries referenced by this specification.
 
@@ -547,7 +549,7 @@ The values "AAAAAA" and similar values represent BASE64URL-encoded element value
   "signature": "CCCCCC",
   "header":
   {
-    "ltv":
+    "ltv_u":
     {
       "timestamp": "DDDDDD",
       "signing": "EEEEEE",
@@ -664,13 +666,13 @@ The generated signature value is stored in the "signature" element.
 
 Implementations SHOULD preserve the signing certificate when constructing SIG-B objects in order to simplify future validation processing and support offline validation and long-term preservation.
 
-The signing certificate or certificate chain MAY be preserved within the optional "header.ltv.signing" parameter or by using the existing JWS "x5c" header parameter defined in {{!RFC7515}}.
+The signing certificate or certificate chain MAY be preserved within the optional "header.ltv_u.signing" parameter or by using the existing JWS "x5c" header parameter defined in {{!RFC7515}}.
 
-When used in SIG-B, the optional "header.ltv.signing" parameter MAY contain only the signing certificate or certificate chain without additional revocation information such as CRLs or OCSP responses.
+When used in SIG-B, the optional "header.ltv_u.signing" parameter MAY contain only the signing certificate or certificate chain without additional revocation information such as CRLs or OCSP responses.
 
 If the "x5c" parameter is used, it MAY be included in either the protected or unprotected header according to {{!RFC7515}}.
 
-The "header.ltv.signing" parameter is stored in the unprotected header and therefore is not directly protected by the JWS signature. However, it can later be protected by archive timestamps.
+The "header.ltv_u.signing" parameter is stored in the unprotected header and therefore is not directly protected by the JWS signature. However, it can later be protected by archive timestamps.
 
 ## SIG-T (Signature Timestamp level) Creation Processing
 
@@ -701,7 +703,7 @@ During signature timestamp generation, implementations MUST generate the timesta
 
 If {{!RFC3161}} timestamps are used, the messageImprint of the timestamp request MUST use the hash value calculated from the signature timestamp hash input.
 
-The generated {{!RFC3161}} TimeStampToken is stored in the "tst" parameter within the decoded JSON object contained in "ltv.timestamp" in the unprotected header.
+The generated {{!RFC3161}} TimeStampToken is stored in the "tst" parameter within the decoded JSON object contained in "ltv_u.timestamp" in the unprotected header.
 
 If the "type" parameter of the timestamp is omitted, the default value is treated as "rfc3161".
 
@@ -722,7 +724,7 @@ The preserved validation information MUST include:
 - Certificates, CRLs, and OCSP responses used for PKIX validation of the signing certificate
 - Certificates, CRLs, and OCSP responses used for PKIX validation of the signature timestamp TSA certificate
 
-Validation information related to the signing certificate MUST be stored as a BASE64URL-encoded "validations" object in the "ltv.signing" parameter of the unprotected header.
+Validation information related to the signing certificate MUST be stored as a BASE64URL-encoded "validations" object in the "ltv_u.signing" parameter of the unprotected header.
 
 Validation information related to the signature timestamp TSA certificate MUST be stored in the "validations" object within the decoded JSON object contained in the corresponding signature "timestamp" parameter.
 
@@ -740,7 +742,7 @@ Validation information related to the latest archive timestamp TSA certificate M
 
 SIG-LTA is the signature level that adds an archive timestamp to SIG-LTV.
 
-When SIG-LTA is generated for the first time, the first "archive" object is added as `header.ltv.archive`.
+When SIG-LTA is generated for the first time, the first "archive" object is added as `header.ltv_u.archive`.
 
 If an "archive" object already exists, long-term validity is continuously preserved by recursively adding the next "archive" object within the existing "archive" object.
 
@@ -762,9 +764,9 @@ The archive timestamp hash input is generated using the following procedure.
 
 4. Append the value of JWS `signature` prefixed with ".".
 
-5. Append the value of `header.ltv.timestamp` prefixed with ".".
+5. Append the value of `header.ltv_u.timestamp` prefixed with ".".
 
-6. Append the value of `header.ltv.signing` prefixed with ".".
+6. Append the value of `header.ltv_u.signing` prefixed with ".".
 
 7. If an `archive` object exists, process the contained elements.
 
@@ -783,8 +785,8 @@ For example, the hash input for a first-generation archive timestamp is as follo
 BASE64URL(protected) || "." ||
 BASE64URL(payload) || "." ||
 BASE64URL(signature) || "." ||
-BASE64URL(header.ltv.timestamp) || "." ||
-BASE64URL(header.ltv.signing)
+BASE64URL(header.ltv_u.timestamp) || "." ||
+BASE64URL(header.ltv_u.signing)
 ~~~
 {: title="First-Generation Archive Timestamp Input"}
 
@@ -794,9 +796,9 @@ For example, the hash input for a second-generation archive timestamp is as foll
 BASE64URL(protected) || "." ||
 BASE64URL(payload) || "." ||
 BASE64URL(signature) || "." ||
-BASE64URL(header.ltv.timestamp) || "." ||
-BASE64URL(header.ltv.signing) || "." ||
-BASE64URL(header.ltv.archive.timestamp)
+BASE64URL(header.ltv_u.timestamp) || "." ||
+BASE64URL(header.ltv_u.signing) || "." ||
+BASE64URL(header.ltv_u.archive.timestamp)
 ~~~
 {: title="Second-Generation Archive Timestamp Input"}
 
@@ -818,10 +820,10 @@ For example, the hash input for a second-generation archive timestamp using "reh
 BASE64URL(protected) || "." ||
 BASE64URL(payload) || "." ||
 BASE64URL(signature) || "." ||
-BASE64URL(header.ltv.timestamp) || "." ||
-BASE64URL(header.ltv.signing) || "." ||
-BASE64URL(header.ltv.archive.timestamp) || "." ||
-BASE64URL(header.ltv.archive.archive.rehashes)
+BASE64URL(header.ltv_u.timestamp) || "." ||
+BASE64URL(header.ltv_u.signing) || "." ||
+BASE64URL(header.ltv_u.archive.timestamp) || "." ||
+BASE64URL(header.ltv_u.archive.archive.rehashes)
 ~~~
 {: title="Second-Generation Archive Timestamp Input (rehashes included)"}
 
@@ -921,7 +923,7 @@ SIG-LTV validation MUST enable offline validation of SIG-B, SIG-T, and all exist
 
 SIG-LTV validation performs PKIX validation of the signing certificate and all TSA certificates associated with signature timestamps and archive timestamps.
 
-Implementations SHOULD use validation information preserved in "ltv.signing" and the "validations" objects within all corresponding decoded JSON objects contained in "timestamp" parameters.
+Implementations SHOULD use validation information preserved in "ltv_u.signing" and the "validations" objects within all corresponding decoded JSON objects contained in "timestamp" parameters.
 
 During validation of each certificate, implementations MUST validate the certificate validity period, revocation status, and certificate chain using the applicable Validation Reference Time.
 
@@ -998,9 +1000,11 @@ This requirement applies to all JSON objects defined in this specification, incl
 
 Duplicate member names may cause inconsistent interpretation between implementations and may result in incorrect signature validation, timestamp validation, archive validation, or external reference validation.
 
+The JOSE Header Parameter names in the JWS Protected Header and JWS Unprotected Header MUST also be disjoint, as required by {{!RFC7515}}.
+
 ## Trust Model of Unprotected Header Information
 
-LTV-JWS stores timestamps, validation information, and archive-related information in the unprotected header.
+LTV-JWS stores timestamps, validation information, and archive-related information in the "ltv_u" object in the unprotected header.
 
 Information stored in the unprotected header is not directly protected by the JWS signature.
 
@@ -1197,17 +1201,17 @@ Implementations and operational environments should appropriately preserve valid
 
 # IANA Considerations
 
-This document requests the registration of the "ltv" JOSE Header Parameter in the JSON Web Signature and Encryption Header Parameters Registry defined by {{!RFC7515}}.
+This document requests the registration of the "ltv" and "ltv_u" JOSE Header Parameters in the JSON Web Signature and Encryption Header Parameters Registry defined by {{!RFC7515}}.
 
 This document does not request the creation of any new IANA registries.
 
-This specification uses the "ltv" object within the JWS Protected Header, JWS Unprotected Header, and the payload.
+This specification uses the "ltv" object within the JWS Protected Header and the payload, and the "ltv_u" object within the JWS Unprotected Header.
 
-The "ltv" object used in the Protected Header and Unprotected Header is treated as a JOSE Header Parameter and is subject to IANA registration.
+The "ltv" object used in the Protected Header and the "ltv_u" object used in the Unprotected Header are treated as JOSE Header Parameters and are subject to IANA registration.
 
 The "ltv" object used within the payload is a payload structure used to contain external references ("refs") and is not subject to the JOSE Header Parameter Registry.
 
-This specification defines additional Long-Term Validation related parameters and extension attributes managed within the "ltv" object.
+This specification defines additional Long-Term Validation related parameters and extension attributes managed within the "ltv" and "ltv_u" objects.
 
 Additional LTV-related parameters may be defined by this specification or future extension specifications.
 
@@ -1217,18 +1221,18 @@ This specification does not request any new assignments to this registry.
 
 ## Registration of the "ltv" JOSE Header Parameter
 
-This specification defines the "ltv" JOSE Header Parameter for use in JWS Protected Headers and Unprotected Headers.
+This specification defines the "ltv" JOSE Header Parameter for use in JWS Protected Headers.
 
 This specification also uses an "ltv" object within the payload for external reference ("refs") structures.
 
-The "ltv" Header Parameter contains long-term validation related information including signature extension information, timestamps, validation information, and archive information.
+The "ltv" Header Parameter contains long-term validation related information bound to the original signature at signing time.
 
 This specification requests registration of the "ltv" parameter in the "JSON Web Signature and Encryption Header Parameters" registry.
 
 The registration is as follows:
 
 - Header Parameter Name: "ltv"
-- Header Parameter Description: Long-Term Validation information container for JWS
+- Header Parameter Description: Signing-time Long-Term Validation information container for JWS
 - Header Parameter Usage Location(s): JWS
 - Change Controller: IETF
 - Specification Document(s): This specification
@@ -1236,6 +1240,22 @@ The registration is as follows:
 For LTV-JWS, the "crit" Header Parameter defined in {{!RFC7515}} MUST include the name "ltv", as specified in the "Protected Header" section.
 
 Implementations that do not understand the "ltv" Header Parameter and encounter "ltv" in "crit" MUST reject the JWS.
+
+## Registration of the "ltv_u" JOSE Header Parameter
+
+This specification defines the "ltv_u" JOSE Header Parameter for use in JWS Unprotected Headers.
+
+The "ltv_u" Header Parameter contains long-term validation related information including timestamps, validation information, and archive information.
+
+This specification requests registration of the "ltv_u" parameter in the "JSON Web Signature and Encryption Header Parameters" registry.
+
+The registration is as follows:
+
+- Header Parameter Name: "ltv_u"
+- Header Parameter Description: Unprotected Long-Term Validation information container for JWS
+- Header Parameter Usage Location(s): JWS
+- Change Controller: IETF
+- Specification Document(s): This specification
 
 --- back
 
